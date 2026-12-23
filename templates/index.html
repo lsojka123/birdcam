@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BirdCam</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#20252b;background:#f3f5f6}
+body{max-width:1000px;margin:24px auto;padding:0 16px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{margin:0}.pill{padding:6px 12px;border-radius:20px;background:#d8f3df;color:#176b32}
+.panel{background:white;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 12px #0000000b}
+img{width:100%;border-radius:10px;background:#111;min-height:180px;object-fit:contain}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#f4f6f7;padding:12px;border-radius:10px}
+small{color:#68727b}.clip{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee}
+a{color:#176b9b;text-decoration:none}
+@media(max-width:600px){.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>🐦 BirdCam</h1><span class="pill" id="online">Łączenie…</span></header>
+<section class="panel">
+<h2>Podgląd na żywo</h2>
+<img src="/stream.mjpg" alt="Podgląd kamery">
+</section>
+<section class="panel">
+<div class="stats">
+<div class="stat"><small>Stan nagrywania</small><div id="recording">—</div></div>
+<div class="stat"><small>Ruch</small><div id="motion">—</div></div>
+<div class="stat"><small>Ostatnia aktualizacja</small><div id="time">—</div></div>
+</div>
+</section>
+<section class="panel">
+<h2>Ostatnie nagrania</h2>
+<div id="clips">Ładowanie…</div>
+</section>
+<script>
+async function refresh(){
+ try{
+  const r=await fetch('/api/status'); const s=await r.json();
+  document.getElementById('online').textContent='ONLINE';
+  document.getElementById('recording').textContent=s.recording?'● Nagrywanie':'Oczekiwanie';
+  document.getElementById('motion').textContent=s.motion?'Wykryto ruch':'Brak ruchu';
+  document.getElementById('time').textContent=s.time;
+  document.getElementById('clips').innerHTML=s.clips.length
+   ? s.clips.map(c=>`<div class="clip"><span>${c.name}<br><small>${c.size_mb} MB</small></span><a href="/videos/${encodeURIComponent(c.name)}">Pobierz</a></div>`).join('')
+   : 'Brak nagrań.';
+ }catch(e){document.getElementById('online').textContent='BRAK POŁĄCZENIA'}
+}
+refresh(); setInterval(refresh,3000);
+</script>
+</body>
+</html>

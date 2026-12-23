@@ -1,0 +1,1 @@
+# Flask instalujemy przez apt (python3-flask); Picamera2 i OpenCV również z apt.

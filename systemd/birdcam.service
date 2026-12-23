@@ -1,0 +1,15 @@
+[Unit]
+Description=BirdCam bird feeder camera
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/opt/birdcam
+ExecStart=/usr/bin/python3 /opt/birdcam/main.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
